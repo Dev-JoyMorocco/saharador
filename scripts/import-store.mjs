@@ -120,6 +120,30 @@ function call(operation, variables, mutation = true) {
   return json.data ?? json;
 }
 
+/** Id de un elemento que ya llegó a crearse, o undefined. */
+function findExisting(kind, {handle, type}) {
+  if (!handle) throw new Error('Comprobar a mano antes de repetir');
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const found = call(
+        'lookup',
+        {
+          handle,
+          metaobject: {type: type ?? 'trip_faqs', handle},
+          query: `handle:${handle}`,
+        },
+        false,
+      )[kind];
+      return found?.nodes
+        ? found.nodes.find((node) => node.handle === handle)?.id
+        : found?.id;
+    } catch (error) {
+      if (attempt > 5) throw error;
+      execFileSync('sleep', [String(5 * attempt)]);
+    }
+  }
+}
+
 const counts = {};
 function create(kind, key, operation, variables, pick) {
   const stateKey = `${kind}:${key}`;
@@ -129,7 +153,24 @@ function create(kind, key, operation, variables, pick) {
     record(stateKey, `nuevo:${stateKey}`);
     return state[stateKey];
   }
-  const result = call(operation, variables)[operation];
+  let result;
+  for (let attempt = 1; !result; attempt++) {
+    try {
+      result = call(operation, variables)[operation];
+    } catch (error) {
+      const message = String(error.stderr ?? error);
+      if (!/network error|ECONN|ETIMEDOUT|socket/i.test(message) || attempt > 5)
+        throw new Error(`${stateKey}: ${message.slice(-700)}`);
+      // La petición pudo llegar a Shopify: se busca antes de repetirla.
+      console.warn(`conexión perdida en ${stateKey}, intento ${attempt}`);
+      execFileSync('sleep', [String(5 * attempt)]);
+      const id = findExisting(kind, Object.values(variables)[0]);
+      if (id) {
+        record(stateKey, id);
+        return id;
+      }
+    }
+  }
   const node = pick(result);
   // Shopify puede crear el recurso y devolver errores a la vez: se anota
   // antes de detenerse, para no duplicarlo al repetir.
@@ -357,9 +398,8 @@ for (const c of collections) {
         descriptionHtml: rebrand(c.descriptionHtml),
         sortOrder: c.sortOrder,
         seo: seo(c.seo),
-        image: c.image
-          ? {src: c.image.url, altText: c.image.altText || undefined}
-          : undefined,
+        // Sin imagen: las 9 de origen ya no existen (404). La web usa la foto
+        // del primer viaje.
         ...(c.ruleSet
           ? {ruleSet: c.ruleSet}
           : {

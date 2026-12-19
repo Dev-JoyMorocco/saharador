@@ -1,0 +1,22 @@
+mutation ImportMenuUpdate(
+  $id: ID!
+  $title: String!
+  $items: [MenuItemUpdateInput!]!
+) {
+  menuUpdate(id: $id, title: $title, items: $items) {
+    menu {
+      id
+      handle
+      items {
+        title
+        type
+        url
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

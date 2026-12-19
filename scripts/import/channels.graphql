@@ -1,0 +1,24 @@
+query ImportChannels {
+  publications(first: 30) {
+    nodes {
+      id
+      name
+      autoPublish
+    }
+  }
+  products(first: 50) {
+    nodes {
+      handle
+      status
+      resourcePublications(first: 20, onlyPublished: false) {
+        nodes {
+          isPublished
+          publication {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
