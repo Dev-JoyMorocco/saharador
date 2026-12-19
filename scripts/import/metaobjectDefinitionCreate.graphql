@@ -1,0 +1,15 @@
+mutation ImportMetaobjectDefinition(
+  $definition: MetaobjectDefinitionCreateInput!
+) {
+  metaobjectDefinitionCreate(definition: $definition) {
+    metaobjectDefinition {
+      id
+      type
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

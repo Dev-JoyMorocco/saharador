@@ -1,0 +1,15 @@
+query ImportMenus {
+  menus(first: 20) {
+    nodes {
+      id
+      handle
+      title
+      isDefault
+      items {
+        title
+        type
+        url
+      }
+    }
+  }
+}

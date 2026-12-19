@@ -1,0 +1,21 @@
+query ImportLookup(
+  $handle: String!
+  $metaobject: MetaobjectHandleInput!
+  $query: String!
+) {
+  entrada: metaobjectByHandle(handle: $metaobject) {
+    id
+  }
+  producto: productByIdentifier(identifier: {handle: $handle}) {
+    id
+  }
+  coleccion: collectionByIdentifier(identifier: {handle: $handle}) {
+    id
+  }
+  pagina: pages(first: 5, query: $query) {
+    nodes {
+      id
+      handle
+    }
+  }
+}

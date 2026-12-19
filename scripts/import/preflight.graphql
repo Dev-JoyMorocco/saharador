@@ -1,0 +1,41 @@
+query ImportPreflight($type: String!) {
+  shop {
+    myshopifyDomain
+  }
+  products(first: 100) {
+    nodes {
+      handle
+    }
+  }
+  collections(first: 100) {
+    nodes {
+      handle
+    }
+  }
+  pages(first: 100) {
+    nodes {
+      handle
+    }
+  }
+  files(first: 1) {
+    nodes {
+      id
+    }
+  }
+  metaobjectDefinitions(first: 50) {
+    nodes {
+      type
+    }
+  }
+  metafieldDefinitions(first: 100, ownerType: PRODUCT) {
+    nodes {
+      namespace
+      key
+    }
+  }
+  metaobjects(type: $type, first: 1) {
+    nodes {
+      handle
+    }
+  }
+}
